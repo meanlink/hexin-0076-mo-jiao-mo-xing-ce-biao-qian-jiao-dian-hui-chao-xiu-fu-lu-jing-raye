@@ -16,8 +16,8 @@ def create(conn,ref,body,actor):
     if body.state=="dry":
         raise DomainError(409,"A dry label does not need a humidity rework case")
     return conn.execute(
-        "INSERT INTO adhesive_cases(ref,current_state,operator_id,last_minute) VALUES (%s,%s,%s,%s) RETURNING *",
-        (ref,body.state,actor,body.minute),
+        "INSERT INTO adhesive_cases(ref,current_state,operator_id,last_minute,close_minute) VALUES (%s,%s,%s,%s,%s) RETURNING *",
+        (ref,body.state,actor,body.minute,body.close_minute),
     ).fetchone()
 
 

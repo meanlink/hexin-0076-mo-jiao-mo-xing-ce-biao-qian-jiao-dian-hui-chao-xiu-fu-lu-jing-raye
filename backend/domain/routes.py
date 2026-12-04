@@ -3,7 +3,7 @@ from fastapi import APIRouter,Depends
 from core.access import allow
 from core.db import transaction
 from domain import album,cases,filing,observations,reads
-from domain.contracts import Code,Filing,Reading
+from domain.contracts import Code,Filing,Opening,Reading
 
 router=APIRouter()
 
@@ -15,7 +15,7 @@ def original(ref:Code,_=Depends(allow())):
 
 
 @router.post("/labels/{ref}/adhesive-cases",status_code=201)
-def create(ref:Code,body:Reading,user=Depends(allow("operator","admin"))):
+def create(ref:Code,body:Opening,user=Depends(allow("operator","admin"))):
     with transaction() as conn:
         return cases.create(conn,ref,body,user["id"])
 

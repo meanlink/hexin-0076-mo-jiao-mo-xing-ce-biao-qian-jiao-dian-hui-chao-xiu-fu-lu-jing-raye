@@ -12,10 +12,10 @@ docker compose exec -T backend python -m scripts.seed_demo
 网关 18505，API 19505，数据库 18005。接口见 `/openapi.json`。账号 admin、operator、viewer，密码为账号加 `-hexin-demo`。登录 `POST /auth/login` 获 JWT。
 
 1. 08:10 查 `GET /labels/TAG-26`，原袋为 26。
-2. 操作员向 `/labels/TAG-26/adhesive-cases` 录初态 `damp`，工作时标 120 分钟。
-3. 用 `/adhesive-cases/{id}/route` 查预测路径第一步。动作等待窗未到也不能补录。
-4. 到窗后若仍潮，通过 `/observe` 保存实际 `damp` 并申请重排。观察变松后，路径可选择静置加夹。
-5. 观察从松转干，案卷达可归夹。管理员拒绝将标签放入第 27 袋。
-6. 在 `/file` 录第 26 袋及 `ARCH-36`，保留实际步骤与归夹单。旁观者通过 `GET /adhesive-cases/{id}` 查依据。
+2. 操作员向 `/labels/TAG-26/adhesive-cases` 录初态 `damp`、工作时标 120 分钟并定收工时刻。
+3. 用 `/adhesive-cases/{id}/route` 查预测路径第一步。动作等待窗从领做时刻起算，未到也不能补录。
+4. 到窗后若仍潮，通过 `/observe` 按实测时刻补记 `damp`，同次提交即续排，重试同一份补记不重复入账。观察变松后，路径可选择静置加夹。
+5. 收工前从松转干，案卷达可归夹；过时才测干或来不及验的留待隔夜。管理员拒绝将标签放入第 27 袋。
+6. 在 `/file` 录第 26 袋及 `ARCH-36`，保留实际步骤与归夹单。旁观者通过 `GET /adhesive-cases/{id}` 核对归夹所用的实测。
 
-用历史前态、动作、后态的频数加一平滑构造马尔可夫转移，有限两步动态规划最大化到干态的概率，平手按时间窗选。先后态、操作记录和原袋的约束独立于模型估计。五服务是 Nginx、FastAPI、worker、PostgreSQL、Redis。可启动 db 和 redis 后在 backend 安装依赖并运行 `uvicorn main:app` 与 `python -m core.queue_worker`。环境和枚举见 `.env.example`、SQL、`backend/domain`，许可证见 LICENSE。
+用历史前态、动作、后态的频数加一平滑构造马尔可夫转移，有限两步动态规划按动作等待时长在收工前最大化验干概率，平手按时间窗选；来不及验干则留待隔夜。先后态、操作记录和原袋的约束独立于模型估计。五服务是 Nginx、FastAPI、worker、PostgreSQL、Redis。可启动 db 和 redis 后在 backend 安装依赖并运行 `uvicorn main:app` 与 `python -m core.queue_worker`。环境和枚举见 `.env.example`、SQL、`backend/domain`，许可证见 LICENSE。
